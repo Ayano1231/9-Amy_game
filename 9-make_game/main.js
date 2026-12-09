@@ -6,6 +6,8 @@ function resetGame() {
   resetPlayer();
   resetEnemies();
   resetBars();             // 9-5
+  resetBullets();            // １０-５
+   resetChasers();            // １０-６
   resetShield();  // ← 追加
   score = 0;
 }
@@ -53,9 +55,11 @@ function update(dt) {
   updateEnemies(dt);
   collideWithEnemies(prevBottom);
   updateBars(dt);           // 9-5
-updateShield(dt);       // 盾を回転
-collideWithShield();    // 盾と敵の当たり判定
-collideWithBars();  
+  updateShield(dt);       // 盾を回転
+  collideWithShield();    // 盾と敵の当たり判定
+  collideWithBars();  
+  updateBullets(dt);        // １０-５ 
+  collideBullets();         // １０-５
   if (player.hp <= 0) {
     gameState = "gameover";
   }
@@ -97,6 +101,8 @@ function draw() {
   drawPlayer();
   drawShield();           // 盾を描画
   drawCannon();             // 9-6
+  drawBullets();            // １０-５
+  drawChasers();            // １０-６
   drawHud();
   drawBars();               // 9-5
   
