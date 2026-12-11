@@ -61,6 +61,8 @@ function collideWithEnemies(prevBottom) {
     if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {
       enemy.alive = false;
       player.vy = -JUMP_SPEED / 2;
+
+      stretchTimer = 0.2; // 着地した瞬間に伸び縮み開始
        score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
       } else if (aabb(player, enemy) && player.hitTimer <= 0) {
       player.hp = player.hp - 1;      // 横から当たった：HP を減らす（★ player.js の値を書き換える）

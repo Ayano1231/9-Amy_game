@@ -1,0 +1,239 @@
+warning: in the working copy of '9-make_game/enemy.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '9-make_game/main.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '9-make_game/player.js', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/9-make_game/bullet.js b/9-make_game/bullet.js[m
+[1mindex 06e0780..bbbc140 100644[m
+[1m--- a/9-make_game/bullet.js[m
+[1m+++ b/9-make_game/bullet.js[m
+[36m@@ -6,6 +6,7 @@[m
+ const BULLET_SPEED = 500;     // 弾の速さ（px/秒）[m
+ const BULLET_SIZE = 8;[m
+ const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）[m
+[32m+[m[32mconst BULLET_GRAVITY = 500; // 弾にかかる重力（px/秒²）[m
+ [m
+ // ① 作る：中心の位置と、向き（角度）から弾を作る[m
+ function createBullet(cx, cy, angle) {[m
+[36m@@ -51,17 +52,28 @@[m [mcanvas.addEventListener("pointerdown", () => {[m
+ });[m
+ [m
+ // ③ 動かす：全部の弾を進め、画面の外に出た弾は外す[m
+[32m+[m
+ function updateBullets(dt) {[m
+   if (shootTimer > 0) {[m
+     shootTimer = shootTimer - dt;[m
+   }[m
+[32m+[m
+   for (const b of bullets) {[m
+[32m+[m
+[32m+[m[32m    // 重力によって下方向に加速する[m
+[32m+[m[32m    b.vy = b.vy + BULLET_GRAVITY * dt;[m
+[32m+[m
+[32m+[m[32m    // 弾を移動させる[m
+     b.x = b.x + b.vx * dt;[m
+     b.y = b.y + b.vy * dt;[m
+[31m-    if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {[m
+[31m-      b.alive = false;   // 画面の外[m
+[32m+[m
+[32m+[m[32m    // 画面の外に出た弾は消す[m
+[32m+[m[32m    if (b.x < -20 || b.x > canvas.width + 20 ||[m
+[32m+[m[32m        b.y < -20 || b.y > canvas.height + 20) {[m
+[32m+[m[32m      b.alive = false;[m
+     }[m
+   }[m
+[32m+[m
+   bullets = bullets.filter((b) => b.alive);[m
+ }[m
+ // 弾が敵に当たったら、両方を消して点数[m
+[1mdiff --git a/9-make_game/chaser.js b/9-make_game/chaser.js[m
+[1mindex 2ca6308..e7fa993 100644[m
+[1m--- a/9-make_game/chaser.js[m
+[1m+++ b/9-make_game/chaser.js[m
+[36m@@ -17,6 +17,40 @@[m [mfunction resetChasers() {[m
+   chasers = [];[m
+   chasers.push(createChaser(560, 200));[m
+ }[m
+[32m+[m[41m [m
+[32m+[m[32m// ③ 動かす：プレイヤーまでの距離が見える範囲より近ければ、プレイヤーの方へ進む[m
+[32m+[m[32mfunction updateChasers(dt) {[m
+[32m+[m[32m  const pcx = player.x + player.w / 2;[m
+[32m+[m[32m  const pcy = player.y + player.h / 2;[m
+[32m+[m[32m  for (const c of chasers) {[m
+[32m+[m[32m    // 敵の中心からプレイヤーの中心への差 dx・dy を出す（敵の中心は c.x + c.w / 2・c.y + c.h / 2）[m
+[32m+[m[32m const dx = pcx - (c.x + c.w / 2);[m
+[32m+[m[32m    const dy = pcy - (c.y + c.h / 2);[m
+[32m+[m[32m    // 差の長さ（距離）dist を出す[m
+[32m+[m[32m  const dist = Math.hypot(dx, dy);[m
+[32m+[m[32m    // 気づいたか（c.found）＝ 距離が見える範囲（SIGHT）より小さいか[m
+[32m+[m[32m  c.found = dist < SIGHT;[m
+[32m+[m[32m    // もし 気づいていて、距離が 0 より大きければ[m
+[32m+[m[32m   if (c.found && dist > 0) {[m
+[32m+[m[32m      // 向き（dx ÷ dist、dy ÷ dist）× 追いかける速さ × dt だけ、敵の位置を進める[m
+[32m+[m[32m  c.x = c.x + dx / dist * CHASE_SPEED * dt;[m
+[32m+[m[32m      c.y = c.y + dy / dist * CHASE_SPEED * dt;[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m[32m// 当たったら HP を減らす（８-１と同じ）[m
+[32m+[m[32mfunction collideWithChasers() {[m
+[32m+[m[32m  if (player.hitTimer > 0) {[m
+[32m+[m[32m    return;[m
+[32m+[m[32m  }[m
+[32m+[m[32m  for (const c of chasers) {[m
+[32m+[m[32m    if (aabb(player, c)) {[m
+[32m+[m[32m      player.hp = player.hp - 1;      // ★ player.js の値を書き換える[m
+[32m+[m[32m      player.hitTimer = HIT_TIME;[m
+[32m+[m[32m      return;[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+ [m
+ // ④ 描く：見える範囲の円と、敵[m
+ function drawChasers() {[m
+[1mdiff --git a/9-make_game/enemy.js b/9-make_game/enemy.js[m
+[1mindex d832eae..51b4f08 100644[m
+[1m--- a/9-make_game/enemy.js[m
+[1m+++ b/9-make_game/enemy.js[m
+[36m@@ -61,6 +61,8 @@[m [mfunction collideWithEnemies(prevBottom) {[m
+     if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {[m
+       enemy.alive = false;[m
+       player.vy = -JUMP_SPEED / 2;[m
+[32m+[m
+[32m+[m[32m      stretchTimer = 0.2; // 着地した瞬間に伸び縮み開始[m
+        score = score + 1;              // 点数を足す（★ main.js の score を書き換える）[m
+       } else if (aabb(player, enemy) && player.hitTimer <= 0) {[m
+       player.hp = player.hp - 1;      // 横から当たった：HP を減らす（★ player.js の値を書き換える）[m
+[1mdiff --git a/9-make_game/main.js b/9-make_game/main.js[m
+[1mindex 53878c7..d742232 100644[m
+[1m--- a/9-make_game/main.js[m
+[1m+++ b/9-make_game/main.js[m
+[36m@@ -59,7 +59,9 @@[m [mfunction update(dt) {[m
+   collideWithShield();    // 盾と敵の当たり判定[m
+   collideWithBars();  [m
+   updateBullets(dt);        // １０-５ [m
+[32m+[m[32m  updateChasers(dt);        // １０-６[m
+   collideBullets();         // １０-５[m
+[32m+[m[32m  collideWithChasers();     // １０-６[m
+   if (player.hp <= 0) {[m
+     gameState = "gameover";[m
+   }[m
+[1mdiff --git a/9-make_game/player.js b/9-make_game/player.js[m
+[1mindex 2e932b8..3c2a3df 100644[m
+[1m--- a/9-make_game/player.js[m
+[1m+++ b/9-make_game/player.js[m
+[36m@@ -7,6 +7,10 @@[m [mconst MAX_JUMPS = 2;[m
+ const FALL_GRAVITY_RATE = 2;[m
+ const MAX_HP = 4;             // HP の最大[m
+ const HIT_TIME = 1;           // 当たってから、当たらない時間（秒）[m
+[32m+[m[32m// プレイヤーの伸び縮み[m
+[32m+[m[32mlet stretchX = 1;[m
+[32m+[m[32mlet stretchY = 1;[m
+[32m+[m[32mlet stretchTimer = 0;[m
+ [m
+ const player = { x: 80, y: 20, w: 32, h: 32, vx: 0, vy: 0, isGrounded: false, jumpsLeft: MAX_JUMPS, state: "idle", hp: MAX_HP, hitTimer: 0  };[m
+ // 最初の値に戻す（★ main.js の resetGame から呼ばれる）[m
+[36m@@ -18,6 +22,9 @@[m [mfunction resetPlayer() {[m
+   player.jumpsLeft = MAX_JUMPS;[m
+   player.hp = MAX_HP;[m
+   player.hitTimer = 0;[m
+[32m+[m[32m  stretchX = 1;[m
+[32m+[m[32m  stretchY = 1;[m
+[32m+[m[32m  stretchTimer = 0;[m
+ }[m
+ const STATE_COLORS = {[m
+   idle: "#7ef5e1",[m
+[36m@@ -61,7 +68,31 @@[m [mfunction decideState() {[m
+   }[m
+   return "idle";[m
+ }[m
+[32m+[m[32m// プレイヤーの伸び縮みを更新[m
+[32m+[m[32mfunction updateStretch(dt) {[m
+[32m+[m[32m  if (stretchTimer > 0) {[m
+[32m+[m[32m    stretchTimer = stretchTimer - dt;[m
+ [m
+[32m+[m[32m    // 時間が経つにつれて元の大きさに戻す[m
+[32m+[m[32m    const t = Math.max(0, stretchTimer / 0.2);[m
+[32m+[m
+[32m+[m[32m    stretchX = 1 - 0.2 * t;[m
+[32m+[m[32m    stretchY = 1 + 0.2 * t;[m
+[32m+[m
+[32m+[m[32m    if (stretchTimer <= 0) {[m
+[32m+[m[32m      stretchX = 1;[m
+[32m+[m[32m      stretchY = 1;[m
+[32m+[m[32m    }[m
+[32m+[m[32m  } else if (!player.isGrounded && player.vy > 0) {[m
+[32m+[m[32m    // 落下中は縦に伸びる[m
+[32m+[m[32m    stretchX = 0.9;[m
+[32m+[m[32m    stretchY = 1.15;[m
+[32m+[m[32m  } else {[m
+[32m+[m[32m    // 通常時[m
+[32m+[m[32m    stretchX = 1;[m
+[32m+[m[32m    stretchY = 1;[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+ function updatePlayer(dt) {[m
+   player.vx = 0;[m
+   if (keys["ArrowRight"]) {[m
+[36m@@ -84,20 +115,57 @@[m [mfunction updatePlayer(dt) {[m
+   player.y = player.y + player.vy * dt;[m
+   collideWithFloor();[m
+   player.state = decideState();[m
+[32m+[m[32m  updateStretch(dt);[m
+[32m+[m[32m  // 時間が経つにつれて元の大きさに戻す[m
+[32m+[m[32mconst t = Math.max(0, stretchTimer / 0.2);[m
+[32m+[m
+[32m+[m[32mstretchX = 1 + 0.2 * t;[m
+[32m+[m[32mstretchY = 1 - 0.2 * t;[m
+ }[m
+ [m
+[32m+[m[32m// ④ プレイヤーを描く[m
+ function drawPlayer() {[m
+   if (player.hitTimer > 0) {[m
+[31m-    ctx.globalAlpha = 0.4;   // 当たらない時間は、半透明で描く[m
+[32m+[m[32m    ctx.globalAlpha = 0.4;[m
+   }[m
+[31m-  // 画像から1コマを切り出して描く（段は、今の状態で決まる）[m
+[32m+[m
+[32m+[m[32m  ctx.save();[m
+[32m+[m
+[32m+[m[32m  // プレイヤーの中心を基準に伸び縮みさせる[m
+[32m+[m[32m  ctx.translate([m
+[32m+[m[32m    player.x + player.w / 2,[m
+[32m+[m[32m    player.y + player.h / 2[m
+[32m+[m[32m  );[m
+[32m+[m
+[32m+[m[32m  ctx.scale(stretchX, stretchY);[m
+[32m+[m
+   ctx.fillStyle = STATE_COLORS[player.state];[m
+[31m-  ctx.fillRect(player.x, player.y, player.w, player.h);[m
+[31m-  ctx.globalAlpha = 1;       // 半透明を元に戻す[m
+[32m+[m
+[32m+[m[32m  ctx.fillRect([m
+[32m+[m[32m    -player.w / 2,[m
+[32m+[m[32m    -player.h / 2,[m
+[32m+[m[32m    player.w,[m
+[32m+[m[32m    player.h[m
+[32m+[m[32m  );[m
+[32m+[m
+[32m+[m[32m  ctx.restore();[m
+[32m+[m
+[32m+[m[32m  ctx.globalAlpha = 1;[m
+[32m+[m
+   ctx.fillStyle = "#e8eeff";[m
+   ctx.font = "14px monospace";[m
+[31m-  ctx.fillText("vy = " + player.vy.toFixed(0) + "   jumpsLeft = " + player.jumpsLeft + "  hp = " + player.hp, 10, 20);[m
+[31m-  ctx.fillText("aim = " + Math.round(player.aim * 180 / Math.PI), 10, 80);   // 照準の向き（度）（９-６[m
+[32m+[m
+[32m+[m[32m  ctx.fillText([m
+[32m+[m[32m    "vy = " + player.vy.toFixed(0) +[m
+[32m+[m[32m    "   jumpsLeft = " + player.jumpsLeft +[m
+[32m+[m[32m    "  hp = " + player.hp,[m
+[32m+[m[32m    10, 20[m
+[32m+[m[32m  );[m
+[32m+[m
+[32m+[m[32m  ctx.fillText([m
+[32m+[m[32m    "aim = " + Math.round(player.aim * 180 / Math.PI),[m
+[32m+[m[32m    10, 80[m
+[32m+[m[32m  );[m
+ }[m
+ // 砲身を描く：照準の向きに回して描く（９-６）（★ main.js の draw から呼ばれる）[m
+ function drawCannon() {[m

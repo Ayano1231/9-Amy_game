@@ -6,6 +6,7 @@
 const BULLET_SPEED = 500;     // 弾の速さ（px/秒）
 const BULLET_SIZE = 8;
 const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）
+const BULLET_GRAVITY = 500; // 弾にかかる重力（px/秒²）
 
 // ① 作る：中心の位置と、向き（角度）から弾を作る
 function createBullet(cx, cy, angle) {
@@ -51,17 +52,28 @@ canvas.addEventListener("pointerdown", () => {
 });
 
 // ③ 動かす：全部の弾を進め、画面の外に出た弾は外す
+
 function updateBullets(dt) {
   if (shootTimer > 0) {
     shootTimer = shootTimer - dt;
   }
+
   for (const b of bullets) {
+
+    // 重力によって下方向に加速する
+    b.vy = b.vy + BULLET_GRAVITY * dt;
+
+    // 弾を移動させる
     b.x = b.x + b.vx * dt;
     b.y = b.y + b.vy * dt;
-    if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
-      b.alive = false;   // 画面の外
+
+    // 画面の外に出た弾は消す
+    if (b.x < -20 || b.x > canvas.width + 20 ||
+        b.y < -20 || b.y > canvas.height + 20) {
+      b.alive = false;
     }
   }
+
   bullets = bullets.filter((b) => b.alive);
 }
 // 弾が敵に当たったら、両方を消して点数

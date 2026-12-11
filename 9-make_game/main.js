@@ -59,7 +59,9 @@ function update(dt) {
   collideWithShield();    // 盾と敵の当たり判定
   collideWithBars();  
   updateBullets(dt);        // １０-５ 
+  updateChasers(dt);        // １０-６
   collideBullets();         // １０-５
+  collideWithChasers();     // １０-６
   if (player.hp <= 0) {
     gameState = "gameover";
   }
